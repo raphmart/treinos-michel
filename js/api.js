@@ -10,9 +10,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyQAjaJG9uS90T9
 async function postData(payload) {
   const response = await fetch(APPS_SCRIPT_URL, {
     method: 'POST',
-    body: JSON.stringify(payload),
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    redirect: 'follow'
+    body: JSON.stringify(payload)
   });
   return response.json();
 }
@@ -24,7 +22,7 @@ async function getData(params) {
       url.searchParams.append(k, v);
     }
   });
-  const response = await fetch(url.toString(), { redirect: 'follow' });
+  const response = await fetch(url.toString());
   return response.json();
 }
 
@@ -99,8 +97,11 @@ async function apiAdicionarExercicio(nome, grupo_muscular) {
     grupo_muscular: grupo_muscular
   };
   try {
-    return await postData(payload);
+    const result = await postData(payload);
+    console.log('adicionarExercicio result:', result);
+    return result;
   } catch (err) {
+    console.error('adicionarExercicio error:', err);
     await addToPendingSync(payload);
     return { queued: true };
   }
