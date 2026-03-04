@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <title>Treinos Michel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- User Selector -->
+  <div id="user-selector">
+    <h1>Treinos Michel</h1>
+    <p>Quem esta a registar?</p>
+    <div class="user-buttons">
+      <button class="user-btn" data-user="Rafael">
+        <div class="avatar">R</div>
+        Rafael
+      </button>
+      <button class="user-btn" data-user="Michel">
+        <div class="avatar">M</div>
+        Michel
+      </button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <main id="app">
+
+    <!-- View: Treino Atual -->
+    <section id="view-treino" class="view active">
+      <div class="view-header">
+        <div>
+          <h1>Treino Atual</h1>
+          <span class="subtitle" id="treino-date"></span>
+        </div>
+      </div>
+
+      <div class="user-bar">
+        A registar como: <span class="user-name" id="current-user-label"></span>
+        <button class="change-user" id="change-user-btn">trocar</button>
+      </div>
+
+      <div id="workout-exercises"></div>
+
+      <button class="btn btn-secondary btn-full" id="add-exercise-btn">
+        + Adicionar Exercicio
+      </button>
+
+      <div class="action-bar" id="workout-actions" style="display:none">
+        <button class="btn btn-danger btn-full" id="discard-workout-btn">Descartar</button>
+        <button class="btn btn-primary btn-full" id="save-workout-btn">Guardar Treino</button>
+      </div>
+    </section>
+
+    <!-- View: Historico -->
+    <section id="view-historico" class="view">
+      <div class="view-header">
+        <h1>Historico</h1>
+      </div>
+      <div id="history-list">
+        <div class="loading"><div class="spinner"></div> A carregar...</div>
+      </div>
+    </section>
+
+    <!-- View: Progresso -->
+    <section id="view-progresso" class="view">
+      <div class="view-header">
+        <h1>Progresso</h1>
+      </div>
+      <select class="filter-select" id="progress-exercise-select">
+        <option value="">Escolhe um exercicio...</option>
+      </select>
+      <div class="chart-container">
+        <h3>Peso Maximo (kg)</h3>
+        <canvas id="chart-peso"></canvas>
+      </div>
+      <div class="chart-container">
+        <h3>Volume Total (reps x kg)</h3>
+        <canvas id="chart-volume"></canvas>
+      </div>
+    </section>
+
+    <!-- View: Exercicios -->
+    <section id="view-exercicios" class="view">
+      <div class="view-header">
+        <h1>Exercicios</h1>
+      </div>
+      <div id="exercise-catalog"></div>
+      <button class="btn btn-secondary btn-full" id="add-new-exercise-btn" style="margin-top:12px">
+        + Novo Exercicio
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav id="bottom-nav">
+    <button data-view="treino" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M4 12h16M6.5 17.5h11"/><circle cx="4" cy="6.5" r="2"/><circle cx="20" cy="6.5" r="2"/><circle cx="4" cy="17.5" r="2"/><circle cx="20" cy="17.5" r="2"/></svg>
+      Treino
+    </button>
+    <button data-view="historico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+      Historico
+    </button>
+    <button data-view="progresso">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Progresso
+    </button>
+    <button data-view="exercicios">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Exercicios
+    </button>
+  </nav>
+
+  <!-- Exercise Selector Modal -->
+  <div class="modal-overlay hidden" id="exercise-modal">
+    <div class="modal">
+      <h2>Escolher Exercicio</h2>
+      <input type="text" class="search-input" id="exercise-search" placeholder="Procurar exercicio...">
+      <div id="exercise-modal-list"></div>
+    </div>
+  </div>
+
+  <!-- New Exercise Modal -->
+  <div class="modal-overlay hidden" id="new-exercise-modal">
+    <div class="modal">
+      <h2>Novo Exercicio</h2>
+      <div class="form-group">
+        <label>Nome do exercicio</label>
+        <input type="text" id="new-exercise-name" placeholder="Ex: Supino Reto">
+      </div>
+      <div class="form-group">
+        <label>Grupo muscular</label>
+        <select id="new-exercise-group">
+          <option value="Peito">Peito</option>
+          <option value="Costas">Costas</option>
+          <option value="Ombros">Ombros</option>
+          <option value="Pernas">Pernas</option>
+          <option value="Biceps">Biceps</option>
+          <option value="Triceps">Triceps</option>
+          <option value="Abdominais">Abdominais</option>
+          <option value="Gluteos">Gluteos</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-secondary btn-full" id="cancel-new-exercise">Cancelar</button>
+        <button class="btn btn-primary btn-full" id="save-new-exercise">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/sw-register.js"></script>
+</body>
+</html>
